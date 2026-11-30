@@ -105,6 +105,15 @@ describe("buildUserPrompt", () => {
     expect(u).toContain("雑談");
     expect(u).not.toContain("スレタイ");
   });
+  it("雑談と待ちは、直近の話題や待っているものに寄せ、飲食や休憩の話にしない", () => {
+    const chat = buildUserPrompt({ kind: "chat", agent: null, screen: null, recent: [], needTitle: false });
+    expect(chat).toContain("直近のレスに出た作業、ツール、技術の話題");
+    expect(chat).toContain("飲食や休憩の話にしない");
+    const wait = buildUserPrompt({ ...base, kind: "wait" });
+    expect(wait).toContain("何を待っているか");
+    expect(wait).toContain("飲食や休憩");
+    expect(wait).not.toContain("おもしろく");
+  });
 });
 
 describe("SYSTEM_PROMPT と RESPONSE_SCHEMA", () => {
