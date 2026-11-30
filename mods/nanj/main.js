@@ -15,6 +15,8 @@ import { stamp, shortStamp, segments, threadKey, threadFile } from "./thread.js"
 import { agentNames } from "./names.js";
 import { buildTabs, selectTab, markSeen } from "./tabs.js";
 import { claudeArgs, extractText, CLAUDE_TIMEOUT_MS } from "./claude.js";
+import { statusLine } from "./status.js";
+import { COMMIT } from "./version.js";
 
 const TICK_MS = 15000;
 const POLL_MS = 3000; // 他のコピーの書き込み、次スレの依頼、タブの選択と既読を見る間隔
@@ -349,7 +351,7 @@ export default class Nanj extends View {
       return root
         .child(h_flex().flex_none().px(8).py(6).gap(6).items_center().border_b_1().border_color(c.line)
           .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(error ? c.title : c.meta)
-            .child(error ?? (paused ? "停止中" : "実況中")))
+            .child(statusLine(error, paused, COMMIT)))
           .child(button("nanj-pause", paused ? "再開" : "停止", () => this.togglePause()))
           .when(Boolean(overlay), (el) => el.child(button("nanj-close", "×", () => closeOverlay(overlay)))))
         .child(div().flex_1().p(12).text_color(c.meta).child("起動している Agent がありません"));
@@ -363,7 +365,7 @@ export default class Nanj extends View {
         .child(div().text_color(c.title).font_semibold().child(selected === null ? "読み込み中" : ((thread && thread.title) ?? "スレ立て待ち")))
         .child(h_flex().gap(6).items_center()
           .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(error ? c.title : c.meta)
-            .child(error ?? (paused ? "停止中" : "実況中")))
+            .child(statusLine(error, paused, COMMIT)))
           .child(button("nanj-pause", paused ? "再開" : "停止", () => this.togglePause()))
           .when(thread !== null, (el) => el.child(button("nanj-next", "次スレ", () => setShared("nanj.rotate", { key: selected, at: Date.now() }))))
           .when(Boolean(overlay), (el) => el.child(button("nanj-close", "×", () => closeOverlay(overlay))))))
